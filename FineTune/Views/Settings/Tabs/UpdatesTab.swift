@@ -4,15 +4,18 @@ import SwiftUI
 @MainActor
 struct UpdatesTab: View {
     @ObservedObject var updateManager: UpdateManager
+    @Environment(\.appLanguage) private var lang
 
     private var lastCheckDescription: String {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         if let date = updateManager.lastUpdateCheckDate {
             let formatter = RelativeDateTimeFormatter()
             formatter.unitsStyle = .abbreviated
-            return "Version \(version) · \(formatter.localizedString(for: date, relativeTo: .now))"
+            formatter.locale = lang.locale
+            let relative = formatter.localizedString(for: date, relativeTo: .now)
+            return L10n.Settings.versionCheckedAt(version, relativeDate: relative, in: lang)
         }
-        return "Version \(version) · Never checked"
+        return L10n.Settings.versionNeverChecked(version, in: lang)
     }
 
     private var automaticallyChecksBinding: Binding<Bool> {
@@ -25,10 +28,10 @@ struct UpdatesTab: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                SettingsSection("Software Updates") {
+                SettingsSection(L10n.Settings.sectionUpdates(lang)) {
                     SettingsRow(
-                        "Automatic updates",
-                        description: "Check for new versions automatically"
+                        L10n.Settings.automaticUpdates(lang),
+                        description: L10n.Settings.automaticUpdatesDesc(lang)
                     ) {
                         Toggle("", isOn: automaticallyChecksBinding)
                             .toggleStyle(.switch)
@@ -37,10 +40,10 @@ struct UpdatesTab: View {
                     }
                     SettingsRowDivider()
                     SettingsRow(
-                        "Last checked",
+                        L10n.Settings.lastChecked(lang),
                         description: lastCheckDescription
                     ) {
-                        Button("Check Now") {
+                        Button(L10n.Settings.checkNow(lang)) {
                             updateManager.checkForUpdates()
                         }
                         .buttonStyle(.bordered)

@@ -13,12 +13,11 @@ enum ShortcutAction: String, CaseIterable, Codable, Sendable {
     case targetAppMuteToggle = "frontmostAppMuteToggle"
 
     var displayName: String {
-        switch self {
-        case .togglePopup: "Toggle Mikher Popup"
-        case .targetAppVolumeUp: "App Volume Up"
-        case .targetAppVolumeDown: "App Volume Down"
-        case .targetAppMuteToggle: "App Mute"
-        }
+        displayName(in: .english)
+    }
+
+    func displayName(in language: ResolvedLanguage) -> String {
+        L10n.Settings.shortcutName(self, in: language)
     }
 
     /// Whether holding the chord should keep firing the action while held,

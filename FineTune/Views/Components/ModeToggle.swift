@@ -6,11 +6,14 @@ struct ModeToggle: View {
     @Binding var mode: DeviceSelectionMode
 
     @State private var hoveredOption: DeviceSelectionMode?
+    @Environment(\.appLanguage) private var lang
 
-    private let options: [(mode: DeviceSelectionMode, label: String)] = [
-        (.single, "Single"),
-        (.multi, "Multi")
-    ]
+    private var options: [(mode: DeviceSelectionMode, label: String)] {
+        [
+            (.single, L10n.Device.singleMode(lang)),
+            (.multi, L10n.Device.multiMode(lang))
+        ]
+    }
 
     var body: some View {
         HStack(spacing: 0) {

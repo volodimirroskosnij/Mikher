@@ -13,6 +13,7 @@ struct AppEditRow: View {
 
     @State private var isEyeHovered = false
     @State private var isPinHovered = false
+    @Environment(\.appLanguage) private var lang
 
     var body: some View {
         HStack(spacing: DesignTokens.Spacing.sm) {
@@ -48,7 +49,7 @@ struct AppEditRow: View {
                 }
                 .buttonStyle(.plain)
                 .onHover { isPinHovered = $0 }
-                .help(isPinned ? "Unpin app" : "Pin app")
+                .help(isPinned ? L10n.AppControls.unpinApp(lang) : L10n.AppControls.pinApp(lang))
                 .animation(DesignTokens.Animation.quick, value: isPinHovered)
             }
 
@@ -69,7 +70,7 @@ struct AppEditRow: View {
             }
             .buttonStyle(.plain)
             .onHover { isEyeHovered = $0 }
-            .help(isIgnored ? "Stop ignoring" : "Ignore app")
+            .help(isIgnored ? L10n.AppControls.stopIgnoring(lang) : L10n.AppControls.ignoreApp(lang))
             .animation(DesignTokens.Animation.quick, value: isEyeHovered)
         }
         .frame(height: DesignTokens.Dimensions.rowContentHeight)

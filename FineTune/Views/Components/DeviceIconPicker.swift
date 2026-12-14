@@ -13,6 +13,7 @@ struct DeviceIconPicker: View {
 
     @State private var query = ""
     @State private var driverIconPresent = false
+    @Environment(\.appLanguage) private var lang
 
     private static let columns = Array(
         repeating: GridItem(.flexible(), spacing: DesignTokens.Spacing.xs),
@@ -28,9 +29,9 @@ struct DeviceIconPicker: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
                     if trimmedQuery.isEmpty {
-                        gridSection(title: "Suggested", symbols: suggestedSymbols, highlighted: highlighted)
+                        gridSection(title: L10n.DeviceIcons.suggested(lang), symbols: suggestedSymbols, highlighted: highlighted)
                         ForEach(DeviceIconCatalog.categories) { category in
-                            gridSection(title: category.name, symbols: category.entries.map(\.symbol), highlighted: highlighted)
+                            gridSection(title: category.displayName(in: lang), symbols: category.entries.map(\.symbol), highlighted: highlighted)
                         }
                     } else {
                         searchResults(highlighted: highlighted)
@@ -40,7 +41,7 @@ struct DeviceIconPicker: View {
             .frame(height: 300)
             .scrollIndicators(.never)
 
-            Button("Restore Default") {
+            Button(L10n.DeviceIcons.restoreDefault(lang)) {
                 onSelect(nil)
             }
             .controlSize(.small)
@@ -70,7 +71,7 @@ struct DeviceIconPicker: View {
     private func searchResults(highlighted: String?) -> some View {
         let hits = DeviceIconCatalog.matching(trimmedQuery).map(\.symbol)
         if hits.isEmpty {
-            Text("No matching icons")
+            Text(L10n.DeviceIcons.noMatchingIcons(lang))
                 .font(DesignTokens.Typography.caption)
                 .foregroundStyle(DesignTokens.Colors.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -104,7 +105,7 @@ struct DeviceIconPicker: View {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 11))
                 .foregroundStyle(DesignTokens.Colors.textTertiary)
-            TextField("Search icons", text: $query)
+            TextField(L10n.DeviceIcons.searchIcons(lang), text: $query)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12))
         }

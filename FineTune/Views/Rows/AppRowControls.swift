@@ -27,6 +27,7 @@ struct AppRowControls: View {
 
     @State private var dragOverrideValue: Double?
     @State private var isEQButtonHovered = false
+    @Environment(\.appLanguage) private var lang
 
     private var sliderValue: Double {
         dragOverrideValue ?? VolumeMapping.gainToSlider(volume)
@@ -152,9 +153,9 @@ struct AppRowControls: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isEQExpanded ? "Close Equalizer" : "Equalizer")
+            .accessibilityLabel(isEQExpanded ? L10n.AppControls.closeEqualizer(lang) : L10n.AppControls.equalizer(lang))
             .onHover { isEQButtonHovered = $0 }
-            .help(isEQExpanded ? "Close Equalizer" : "Equalizer")
+            .help(isEQExpanded ? L10n.AppControls.closeEqualizer(lang) : L10n.AppControls.equalizer(lang))
             .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isEQExpanded)
             .animation(DesignTokens.Animation.hover, value: isEQButtonHovered)
         }

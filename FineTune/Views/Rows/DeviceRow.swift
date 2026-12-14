@@ -50,6 +50,7 @@ struct DeviceRow: View {
     /// Suppresses write-back when slider is being synced from a device volume change.
     /// Breaks the quantization feedback loop on USB DACs with discrete dB steps.
     @State private var isUpdatingSliderFromDevice = false
+    @Environment(\.appLanguage) private var lang
 
     /// The displayed percentage value, matching EditablePercentage's formula.
     /// Used for icon and unmute logic so visual state stays consistent with the label.
@@ -155,7 +156,11 @@ struct DeviceRow: View {
                         .lineLimit(1)
                         .help(device.name)
 
-                    if let subtitle = Self.autoEQSubtitle(profileName: autoEQProfileName, isEnabled: autoEQEnabled) {
+                    if let subtitle = Self.autoEQSubtitle(
+                        profileName: autoEQProfileName,
+                        isEnabled: autoEQEnabled,
+                        language: lang
+                    ) {
                         Text(subtitle)
                             .font(.system(size: 9))
                             .foregroundStyle(DesignTokens.Colors.textTertiary)
@@ -266,9 +271,9 @@ extension DeviceRow {
 
     // MARK: - Subtitle
 
-    static func autoEQSubtitle(profileName: String?, isEnabled: Bool) -> String? {
+    static func autoEQSubtitle(profileName: String?, isEnabled: Bool, language: ResolvedLanguage = .english) -> String? {
         guard let profileName else { return nil }
-        return isEnabled ? profileName : "\(profileName) (off)"
+        return isEnabled ? profileName : L10n.Device.autoEQOff(profileName, in: language)
     }
 }
 

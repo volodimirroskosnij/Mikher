@@ -8,6 +8,7 @@ struct BoostChevrons: View {
     let onTap: () -> Void
 
     @State private var isHovered = false
+    @Environment(\.appLanguage) private var lang
 
     /// Number of lit chevrons for each boost level
     private var litCount: Int {
@@ -47,8 +48,8 @@ struct BoostChevrons: View {
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
-        .help("Volume boost: \(level.label)")
-        .accessibilityLabel("Volume boost \(level.label)")
+        .help(L10n.AppControls.volumeBoostHelp(level.label, in: lang))
+        .accessibilityLabel(L10n.AppControls.volumeBoostA11y(level.label, in: lang))
         .animation(.snappy(duration: 0.2), value: level)
         .animation(DesignTokens.Animation.hover, value: isHovered)
     }

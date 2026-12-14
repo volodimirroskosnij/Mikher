@@ -12,6 +12,7 @@ struct DeviceDetailSheet: View {
     let onDismiss: () -> Void
 
     @State private var viewModel: DeviceInspectorViewModel
+    @Environment(\.appLanguage) private var lang
 
     private static let logger = Logger(subsystem: "com.mikher.app", category: "DeviceDetailSheet")
 
@@ -48,12 +49,13 @@ struct DeviceDetailSheet: View {
             )
 
             if let error = viewModel.sampleRateError {
-                errorBanner(error)
+                errorBanner(localizedSampleRateError(error))
             }
 
             if let hogLine = DeviceInspectorInfo.formatHogModeOwner(
                 viewModel.info.hogModeOwner,
-                processName: viewModel.hogModeOwnerName
+                processName: viewModel.hogModeOwnerName,
+                in: lang
             ) {
                 separator
                 hogModeRow(hogLine)
@@ -81,7 +83,8 @@ struct DeviceDetailSheet: View {
     // MARK: - Auto badge
 
     private var autoBadge: some View {
-        Text("Auto: \(Self.tierDisplayName(autoDetectedTier))")
+        let tierName = Self.tierDisplayName(autoDetectedTier, in: lang)
+        return Text(L10n.Inspector.autoTier(tierName, in: lang))
             .font(.system(size: 9, weight: .semibold))
             .foregroundStyle(DesignTokens.Colors.textSecondary)
             .padding(.horizontal, 6)
@@ -90,7 +93,7 @@ struct DeviceDetailSheet: View {
                 Capsule()
                     .fill(DesignTokens.Colors.glassFillStrong)
             )
-            .accessibilityLabel("Auto-detected volume control: \(Self.tierDisplayName(autoDetectedTier))")
+            .accessibilityLabel(L10n.Inspector.autoTierA11y(tierName, in: lang))
     }
 
     // MARK: - Separator
@@ -140,7 +143,7 @@ struct DeviceDetailSheet: View {
         HStack(spacing: DesignTokens.Spacing.xs) {
             autoBadge
 
-            Text("Use Mikher's software volume")
+            Text(L10n.Inspector.useSoftwareVolume(lang))
                 .font(DesignTokens.Typography.pickerText)
                 .foregroundStyle(DesignTokens.Colors.textPrimary)
 
@@ -167,7 +170,7 @@ struct DeviceDetailSheet: View {
     // MARK: - Callout
 
     private var calloutText: some View {
-        Text("Turn on only if the volume slider doesn't work. Mikher remembers this for each device.")
+        Text(L10n.Inspector.softwareToggleHelp(lang))
             .font(DesignTokens.Typography.caption)
             .foregroundStyle(DesignTokens.Colors.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
@@ -175,12 +178,15 @@ struct DeviceDetailSheet: View {
 
     // MARK: - Helpers
 
-    static func tierDisplayName(_ tier: VolumeControlTier) -> String {
-        switch tier {
-        case .hardware: return "Hardware"
-        case .ddc: return "DDC"
-        case .software: return "Software"
+    private func localizedSampleRateError(_ raw: String) -> String {
+        if raw == "Couldn't change sample rate. The device refused." {
+            return L10n.Inspector.sampleRateRefused(lang)
         }
+        return raw
+    }
+
+    static func tierDisplayName(_ tier: VolumeControlTier, in language: ResolvedLanguage = .english) -> String {
+        L10n.Inspector.tierName(tier, in: language)
     }
 
     /// Hidden when auto-tier is already `.software` — no alternative backend to switch to.

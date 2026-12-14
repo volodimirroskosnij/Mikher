@@ -9,6 +9,7 @@ struct ClassicStyleHUD: View {
     // MARK: - Constants
 
     static let hasPercentageLabel: Bool = false
+    @Environment(\.appLanguage) private var lang
 
     private static let tileCount: Int = 16
     private static let frameSize: CGFloat = 200
@@ -51,8 +52,8 @@ struct ClassicStyleHUD: View {
     #endif
 
     private var accessibilityDescription: String {
-        if mute { return "Muted" }
-        return "Volume \(Int((displayValue * 100).rounded())) percent"
+        if mute { return L10n.HUD.muted(lang) }
+        return L10n.HUD.volumePercent(displayedPercent, in: lang)
     }
 
     // MARK: - Body

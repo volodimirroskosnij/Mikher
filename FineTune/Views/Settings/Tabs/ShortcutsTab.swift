@@ -10,6 +10,8 @@ struct ShortcutsTab: View {
     let mediaKeyMonitor: MediaKeyMonitor
     let shortcutsRegistry: ShortcutsRegistry
 
+    @Environment(\.appLanguage) private var lang
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
@@ -30,14 +32,14 @@ struct ShortcutsTab: View {
     // MARK: - Volume
 
     private var volumeSection: some View {
-        SettingsSection("Volume") {
+        SettingsSection(L10n.Settings.sectionVolume(lang)) {
             SettingsRow(
-                "Volume Step",
-                description: "How much each keypress changes the volume. Applies to media keys, configured hotkeys, and arrow-key nav in the popup."
+                L10n.Settings.volumeStep(lang),
+                description: L10n.Settings.volumeStepDesc(lang)
             ) {
                 Picker("", selection: $settings.appSettings.volumeHotkeyStep) {
                     ForEach(VolumeHotkeyStep.allCases) { step in
-                        Text(step.description).tag(step)
+                        Text(step.displayName(in: lang)).tag(step)
                     }
                 }
                 .pickerStyle(.menu)
@@ -50,10 +52,10 @@ struct ShortcutsTab: View {
     // MARK: - Media Keys
 
     private var mediaKeysSection: some View {
-        SettingsSection("Media Keys") {
+        SettingsSection(L10n.Settings.sectionMediaKeys(lang)) {
             SettingsRow(
-                "Media Keys Control",
-                description: "Use F11/F12 (or volume keys) to control Mikher"
+                L10n.Settings.mediaKeysControl(lang),
+                description: L10n.Settings.mediaKeysControlDesc(lang)
             ) {
                 Toggle("", isOn: $settings.appSettings.mediaKeyControlEnabled)
                     .toggleStyle(.switch)
@@ -80,8 +82,8 @@ struct ShortcutsTab: View {
             if settings.appSettings.mediaKeyControlEnabled && accessibility.isTrustedCached {
                 SettingsRowDivider()
                 SettingsRow(
-                    "HUD Style",
-                    description: "How the volume indicator appears"
+                    L10n.Settings.hudStyle(lang),
+                    description: L10n.Settings.hudStyleDesc(lang)
                 ) {
                     HUDStyleSegmentedControl(selection: $settings.appSettings.hudStyle)
                 }
@@ -92,12 +94,12 @@ struct ShortcutsTab: View {
     // MARK: - Hotkeys
 
     private var hotkeysSection: some View {
-        SettingsSection("Hotkeys") {
+        SettingsSection(L10n.Settings.sectionHotkeys(lang)) {
             ForEach(Array(ShortcutAction.allCases.enumerated()), id: \.element) { index, action in
                 if index > 0 { SettingsRowDivider() }
                 SettingsRow(
-                    action.displayName,
-                    description: description(for: action)
+                    action.displayName(in: lang),
+                    description: L10n.Settings.shortcutDescription(action, in: lang)
                 ) {
                     KeyboardShortcuts.Recorder(
                         for: shortcutsRegistry.name(for: action),
@@ -105,15 +107,6 @@ struct ShortcutsTab: View {
                     )
                 }
             }
-        }
-    }
-
-    private func description(for action: ShortcutAction) -> String {
-        switch action {
-        case .togglePopup: "Show or hide the menu bar popup"
-        case .targetAppVolumeUp: "Raise volume for the app playing audio"
-        case .targetAppVolumeDown: "Lower volume for the app playing audio"
-        case .targetAppMuteToggle: "Mute or unmute the app playing audio"
         }
     }
 }

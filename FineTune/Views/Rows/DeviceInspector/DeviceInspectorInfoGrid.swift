@@ -7,6 +7,7 @@ import SwiftUI
 struct DeviceInspectorInfoGrid: View {
     let info: DeviceInspectorInfo
     let onSampleRateSelected: (Double) -> Void
+    @Environment(\.appLanguage) private var lang
 
     var body: some View {
         let layout = InfoGridLayout(info: info)
@@ -26,37 +27,57 @@ struct DeviceInspectorInfoGrid: View {
         switch row {
         case .transport(let value):
             GridRow {
-                labelCell("Transport")
-                valueCell(value)
+                labelCell(L10n.Inspector.transport(lang))
+                valueCell(localizedTransport(value))
             }
-        case .sampleRate(let display, let isPicker, let options):
+        case .sampleRate(_, let isPicker, let options):
+            let formattedRate = DeviceInspectorInfo.formatSampleRate(info.sampleRate, in: lang)
             GridRow {
-                labelCell("Sample rate")
+                labelCell(L10n.Inspector.sampleRate(lang))
                 if isPicker {
                     SampleRatePickerValue(
-                        currentDisplay: display,
+                        currentDisplay: formattedRate,
                         options: options,
                         onSelect: onSampleRateSelected
                     )
                     .gridColumnAlignment(.trailing)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 } else {
-                    valueCell(display)
+                    valueCell(formattedRate)
                 }
             }
         case .format(let value):
             GridRow {
-                labelCell("Format")
-                valueCell(value)
+                labelCell(L10n.Inspector.format(lang))
+                valueCell(localizedFormat(value))
             }
         case .deviceID(let uid):
             GridRow {
-                labelCell("Device ID")
+                labelCell(L10n.Inspector.deviceID(lang))
                 DeviceIDValueCell(uid: uid)
                     .gridColumnAlignment(.trailing)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
+    }
+
+    private func localizedTransport(_ value: String) -> String {
+        guard lang == .ukrainian else { return value }
+        switch value {
+        case "Built-in": return "Вбудований"
+        case "Virtual": return "Віртуальний"
+        case "Other": return "Інше"
+        default: return value
+        }
+    }
+
+    private func localizedFormat(_ value: String) -> String {
+        guard lang == .ukrainian else { return value }
+        if value.hasSuffix("-bit PCM") {
+            let bits = value.dropLast("-bit PCM".count)
+            return "\(bits)-біт PCM"
+        }
+        return value
     }
 
     @ViewBuilder
@@ -87,11 +108,12 @@ private struct SampleRatePickerValue: View {
     let onSelect: (Double) -> Void
 
     @State private var isHovered = false
+    @Environment(\.appLanguage) private var lang
 
     var body: some View {
         Menu {
             ForEach(options, id: \.self) { rate in
-                Button(DeviceInspectorInfo.formatSampleRate(rate)) {
+                Button(DeviceInspectorInfo.formatSampleRate(rate, in: lang)) {
                     onSelect(rate)
                 }
             }
@@ -106,7 +128,7 @@ private struct SampleRatePickerValue: View {
         .overlay(pickerBorder)
         .onHover { isHovered = $0 }
         .animation(DesignTokens.Animation.hover, value: isHovered)
-        .accessibilityLabel("Sample rate: \(currentDisplay). Activate to change.")
+        .accessibilityLabel(L10n.Inspector.sampleRateA11y(currentDisplay, in: lang))
     }
 
     private var pickerLabel: some View {
@@ -143,6 +165,7 @@ private struct DeviceIDValueCell: View {
     let uid: String
 
     @State private var copied = false
+    @Environment(\.appLanguage) private var lang
 
     var body: some View {
         HStack(spacing: DesignTokens.Spacing.xs) {
@@ -166,8 +189,8 @@ private struct DeviceIDValueCell: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(copied ? "Copied" : "Copy device ID")
-            .accessibilityLabel(copied ? "Device ID copied" : "Copy device ID")
+            .help(copied ? L10n.Inspector.copied(lang) : L10n.Inspector.copyDeviceID(lang))
+            .accessibilityLabel(copied ? L10n.Inspector.deviceIDCopied(lang) : L10n.Inspector.copyDeviceID(lang))
         }
         .accessibilityElement(children: .contain)
     }

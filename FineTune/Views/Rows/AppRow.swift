@@ -37,6 +37,7 @@ struct AppRow: View {
 
     @State private var isIconHovered = false
     @State private var localEQSettings: EQSettings
+    @Environment(\.appLanguage) private var lang
 
     init(
         app: AudioApp,
@@ -120,7 +121,7 @@ struct AppRow: View {
                         .opacity(isIconHovered ? 0.7 : 1.0)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Open \(app.name)")
+                .accessibilityLabel(L10n.AppControls.openApp(app.name, in: lang))
                 .onHover { hovering in
                     isIconHovered = hovering
                     if hovering {
@@ -144,7 +145,8 @@ struct AppRow: View {
                         selectedDeviceUID: selectedDeviceUID,
                         selectedDeviceUIDs: selectedDeviceUIDs,
                         isFollowingDefault: isFollowingDefault,
-                        mode: deviceSelectionMode
+                        mode: deviceSelectionMode,
+                        language: lang
                     ) {
                         Text(subtitle)
                             .font(.system(size: 9))

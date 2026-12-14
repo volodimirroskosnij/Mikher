@@ -21,6 +21,7 @@ struct TahoeStyleHUD: View {
     // MARK: - State
 
     @State private var dragValue: Double? = nil
+    @Environment(\.appLanguage) private var lang
 
     // MARK: - Derived state
 
@@ -56,10 +57,10 @@ struct TahoeStyleHUD: View {
     #endif
 
     private var accessibilityDescription: String {
-        let device = deviceName.isEmpty ? "Unknown device" : deviceName
+        let device = deviceName.isEmpty ? L10n.HUD.unknownDevice(lang) : deviceName
         let percent = Int((displayFloat * 100).rounded())
-        if displayMute { return "\(device), muted, volume at \(percent) percent" }
-        return "\(device), volume \(percent) percent"
+        if displayMute { return L10n.HUD.deviceMutedPercent(device: device, percent: percent, in: lang) }
+        return L10n.HUD.deviceVolumePercent(device: device, percent: percent, in: lang)
     }
 
     private var sliderBinding: Binding<Double> {

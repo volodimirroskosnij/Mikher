@@ -28,6 +28,7 @@ struct AutoEQSearchPanel: View {
     @State private var loadingProfileID: String?
     @State private var fetchError: String?
     @FocusState private var isSearchFocused: Bool
+    @Environment(\.appLanguage) private var lang
 
     private let maxVisibleItems = 6
     private let itemHeight: CGFloat = 28
@@ -95,7 +96,7 @@ struct AutoEQSearchPanel: View {
     private var cardProfileInfo: (name: String, source: String?)? {
         guard let selectedID = selectedProfileID else { return nil }
         if let profile = profileManager.profile(for: selectedID) {
-            let source = profile.source == .imported ? "Imported" : profile.measuredBy
+            let source = profile.source == .imported ? L10n.AutoEQ.imported(lang) : profile.measuredBy
             return (profile.name, source)
         } else if let entry = profileManager.catalogEntry(for: selectedID) {
             return (entry.name, entry.measuredBy)
@@ -189,11 +190,11 @@ struct AutoEQSearchPanel: View {
                 .font(.system(size: 20))
                 .foregroundStyle(DesignTokens.Colors.autoEQEmptyIcon)
 
-            Text("No correction active")
+            Text(L10n.AutoEQ.noCorrectionActive(lang))
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(DesignTokens.Colors.textTertiary)
 
-            Text("Search or pick a favorite below")
+            Text(L10n.AutoEQ.searchOrFavoriteBelow(lang))
                 .font(.system(size: 9))
                 .foregroundStyle(DesignTokens.Colors.textQuaternary)
         }
@@ -209,7 +210,7 @@ struct AutoEQSearchPanel: View {
         )
         .padding(DesignTokens.Spacing.sm)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("No correction active. Search or pick a favorite below.")
+        .accessibilityLabel(L10n.AutoEQ.emptyStateA11y(lang))
     }
 
     // MARK: - Loading Placeholder
@@ -218,7 +219,7 @@ struct AutoEQSearchPanel: View {
         HStack(spacing: DesignTokens.Spacing.sm) {
             ProgressView()
                 .controlSize(.small)
-            Text("Loading profile...")
+            Text(L10n.AutoEQ.loadingProfile(lang))
                 .font(.system(size: 11))
                 .foregroundStyle(DesignTokens.Colors.textTertiary)
         }
@@ -280,7 +281,7 @@ struct AutoEQSearchPanel: View {
                     .buttonStyle(.plain)
                     .onHover { starHoveredID = $0 ? id : nil }
                     .animation(DesignTokens.Animation.hover, value: isStarHovered)
-                    .accessibilityLabel(isFavorited ? "Remove from favorites" : "Add to favorites")
+                    .accessibilityLabel(isFavorited ? L10n.AutoEQ.removeFromFavorites(lang) : L10n.AutoEQ.addToFavorites(lang))
 
                     // Remove button
                     Button {
@@ -298,20 +299,20 @@ struct AutoEQSearchPanel: View {
                     }
                     .buttonStyle(.plain)
                     .whenHovered { hoveredID = $0 ? "_remove" : nil }
-                    .accessibilityLabel("Remove correction profile")
-                    .accessibilityHint("Returns to no correction state")
+                    .accessibilityLabel(L10n.AutoEQ.removeCorrectionProfile(lang))
+                    .accessibilityHint(L10n.AutoEQ.removeCorrectionProfileHint(lang))
                 }
             }
 
             // Mini toggle switches
             HStack(spacing: 10) {
                 miniToggle(
-                    label: "Correction",
+                    label: L10n.AutoEQ.correctionToggle(lang),
                     isOn: isCorrectionEnabled
                 ) { onCorrectionToggle?(!isCorrectionEnabled) }
 
                 miniToggle(
-                    label: "Preamp",
+                    label: L10n.AutoEQ.preampToggle(lang),
                     isOn: preampEnabled
                 ) { onPreampToggle?() }
 
@@ -322,7 +323,7 @@ struct AutoEQSearchPanel: View {
         .padding(.vertical, DesignTokens.Spacing.sm)
         .animation(.easeInOut(duration: 0.15), value: isCorrectionEnabled)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(name) correction profile")
+        .accessibilityLabel(L10n.AutoEQ.correctionProfileA11y(name, in: lang))
     }
 
     // MARK: - Mini Toggle
@@ -348,7 +349,7 @@ struct AutoEQSearchPanel: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(label)
-        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityValue(isOn ? L10n.AutoEQ.on(lang) : L10n.AutoEQ.off(lang))
     }
 
     // MARK: - Search Field
@@ -359,15 +360,15 @@ struct AutoEQSearchPanel: View {
                 .font(.system(size: 12))
                 .foregroundStyle(DesignTokens.Colors.textTertiary)
 
-            TextField("Search headphones...", text: $searchText)
+            TextField(L10n.AutoEQ.searchHeadphones(lang), text: $searchText)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12))
                 .foregroundStyle(DesignTokens.Colors.textPrimary)
                 .focused($isSearchFocused)
-                .accessibilityLabel("Search headphones")
+                .accessibilityLabel(L10n.AutoEQ.searchHeadphonesA11y(lang))
 
             if !searchText.isEmpty {
-                Button("Clear search", systemImage: "xmark.circle.fill") {
+                Button(L10n.AutoEQ.clearSearch(lang), systemImage: "xmark.circle.fill") {
                     searchText = ""
                 }
                 .labelStyle(.iconOnly)
@@ -388,7 +389,7 @@ struct AutoEQSearchPanel: View {
             HStack(spacing: DesignTokens.Spacing.sm) {
                 ProgressView()
                     .controlSize(.small)
-                Text("Loading headphone catalog...")
+                Text(L10n.AutoEQ.loadingCatalog(lang))
                     .font(.system(size: 11))
                     .foregroundStyle(DesignTokens.Colors.textTertiary)
             }
@@ -396,7 +397,7 @@ struct AutoEQSearchPanel: View {
         } else if debouncedQuery.isEmpty {
             let favorites = resolvedFavorites
             if favorites.isEmpty {
-                Text("Type to search headphones")
+                Text(L10n.AutoEQ.typeToSearch(lang))
                     .font(.system(size: 11))
                     .foregroundStyle(DesignTokens.Colors.textTertiary)
                     .frame(maxWidth: .infinity, minHeight: listHeight)
@@ -404,7 +405,7 @@ struct AutoEQSearchPanel: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(spacing: 2) {
-                            Text("FAVORITES")
+                            Text(L10n.AutoEQ.favoritesHeader(lang))
                                 .font(.system(size: 9, weight: .bold))
                                 .foregroundStyle(DesignTokens.Colors.textTertiary)
                                 .tracking(1.0)
@@ -427,7 +428,7 @@ struct AutoEQSearchPanel: View {
                 }
             }
         } else if results.isEmpty {
-            Text("No profiles found")
+            Text(L10n.AutoEQ.noProfilesFound(lang))
                 .font(.system(size: 11))
                 .foregroundStyle(DesignTokens.Colors.textTertiary)
                 .frame(maxWidth: .infinity, minHeight: listHeight)
@@ -468,7 +469,7 @@ struct AutoEQSearchPanel: View {
             HStack(spacing: DesignTokens.Spacing.xs) {
                 Image(systemName: "exclamationmark.triangle")
                     .font(.system(size: 10))
-                Text(message)
+                Text(L10n.AutoEQ.localizedCatalogError(message, in: lang))
                     .font(.system(size: 10))
             }
             .foregroundStyle(.red.opacity(0.9))
@@ -487,7 +488,7 @@ struct AutoEQSearchPanel: View {
             HStack {
                 Image(systemName: "square.and.arrow.down")
                     .font(.system(size: 10))
-                Text("Import ParametricEQ.txt...")
+                Text(L10n.AutoEQ.importParametricEQ(lang))
                     .font(.system(size: 11))
             }
             .foregroundStyle(DesignTokens.Colors.textSecondary)
@@ -501,8 +502,8 @@ struct AutoEQSearchPanel: View {
         }
         .buttonStyle(.plain)
         .whenHovered { hoveredID = $0 ? "_import" : nil }
-        .accessibilityLabel("Import custom profile")
-        .accessibilityHint("Opens file picker for ParametricEQ.txt files")
+        .accessibilityLabel(L10n.AutoEQ.importCustomProfileA11y(lang))
+        .accessibilityHint(L10n.AutoEQ.importCustomProfileHint(lang))
         .padding(.horizontal, DesignTokens.Spacing.xs)
         .padding(.bottom, DesignTokens.Spacing.xs)
     }
@@ -529,13 +530,13 @@ struct AutoEQSearchPanel: View {
         let total = cachedSearchResult.totalCount
         let shown = cachedSearchResult.entries.count
         if total > shown {
-            Text("Showing \(shown) of \(total) results")
+            Text(L10n.AutoEQ.showingResults(shown, total: total, in: lang))
                 .font(.system(size: 9))
                 .foregroundStyle(DesignTokens.Colors.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.vertical, DesignTokens.Spacing.xxs)
         } else if total > 0 {
-            Text("\(total) results")
+            Text(L10n.AutoEQ.totalResults(total, in: lang))
                 .font(.system(size: 9))
                 .foregroundStyle(DesignTokens.Colors.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -605,7 +606,7 @@ struct AutoEQSearchPanel: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(entry.name)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityHint("Apply this correction profile")
+        .accessibilityHint(L10n.AutoEQ.applyProfileHint(lang))
     }
 
     // MARK: - Star Button (browse zone rows)
@@ -634,7 +635,7 @@ struct AutoEQSearchPanel: View {
             .buttonStyle(.plain)
             .onHover { starHoveredID = $0 ? id : nil }
             .animation(DesignTokens.Animation.hover, value: isStarHovered)
-            .accessibilityLabel(isFavorited ? "Remove from favorites" : "Add to favorites")
+            .accessibilityLabel(isFavorited ? L10n.AutoEQ.removeFromFavorites(lang) : L10n.AutoEQ.addToFavorites(lang))
         }
     }
 
@@ -650,7 +651,7 @@ struct AutoEQSearchPanel: View {
                 onSelect(profile)
                 onDismiss()
             } else {
-                fetchError = "Failed to load \(entry.name)"
+                fetchError = L10n.AutoEQ.failedToLoad(entry.name, in: lang)
                 Task {
                     try? await Task.sleep(for: .seconds(3))
                     if fetchError != nil { fetchError = nil }

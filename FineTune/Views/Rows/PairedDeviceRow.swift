@@ -8,6 +8,7 @@ struct PairedDeviceRow: View {
     let isConnecting: Bool
     let errorMessage: String?
     let onConnect: () -> Void
+    @Environment(\.appLanguage) private var lang
 
     var body: some View {
         HStack(spacing: DesignTokens.Spacing.sm) {
@@ -28,7 +29,7 @@ struct PairedDeviceRow: View {
 
             // Inline error (between name and button)
             if let error = errorMessage {
-                Label(error, systemImage: "exclamationmark.triangle.fill")
+                Label(L10n.Popup.localizedBluetoothError(error, in: lang), systemImage: "exclamationmark.triangle.fill")
                     .font(DesignTokens.Typography.caption)
                     .foregroundStyle(DesignTokens.Colors.textTertiary)
                     .lineLimit(1)
@@ -44,7 +45,7 @@ struct PairedDeviceRow: View {
                         minHeight: DesignTokens.Dimensions.minTouchTarget
                     )
             } else {
-                Button("Connect") {
+                Button(L10n.Popup.connectButton(lang)) {
                     onConnect()
                 }
                 .buttonStyle(.plain)

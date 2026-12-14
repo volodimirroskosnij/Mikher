@@ -39,6 +39,7 @@ struct InactiveAppRow: View {
     let isFocused: Bool
 
     @State private var localEQSettings: EQSettings
+    @Environment(\.appLanguage) private var lang
 
     init(
         appInfo: PinnedAppInfo,
@@ -130,7 +131,8 @@ struct InactiveAppRow: View {
                         selectedDeviceUID: selectedDeviceUID ?? defaultDeviceUID ?? "",
                         selectedDeviceUIDs: selectedDeviceUIDs,
                         isFollowingDefault: isFollowingDefault,
-                        mode: deviceSelectionMode
+                        mode: deviceSelectionMode,
+                        language: lang
                     ) {
                         Text(subtitle)
                             .font(.system(size: 9))

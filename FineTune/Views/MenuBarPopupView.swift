@@ -102,13 +102,17 @@ struct MenuBarPopupView: View {
         audioEngine.settingsManager.appSettings.popupSize.dimensions
     }
 
+    private var lang: ResolvedLanguage {
+        audioEngine.settingsManager.appSettings.language.resolved
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             HStack(alignment: .top) {
                 deviceTabsHeader
                 Spacer()
                 if isEditingDevicePriority {
-                    Text("Drag or type a number to set priority")
+                    Text(L10n.Popup.reorderHint(lang))
                         .font(.system(size: 11))
                         .foregroundStyle(DesignTokens.Colors.textSecondary)
                 } else {
@@ -143,6 +147,8 @@ struct MenuBarPopupView: View {
         .darkGlassBackground()
         .preferredColorScheme(audioEngine.settingsManager.appSettings.appearance.swiftUIColorScheme)
         .environment(\.appearancePreference, audioEngine.settingsManager.appSettings.appearance)
+        .environment(\.appLanguage, lang)
+        .environment(\.locale, lang.locale)
         .onAppear {
             updateSortedDevices()
             updateSortedInputDevices()
@@ -254,7 +260,8 @@ struct MenuBarPopupView: View {
 
     /// Edit priority button — pencil ↔ checkmark, styled to match settingsButton
     private var editPriorityButton: some View {
-        Button(isEditingDevicePriority ? "Done reordering" : "Reorder devices",
+        let title = isEditingDevicePriority ? L10n.Popup.doneReordering(lang) : L10n.Popup.reorderDevices(lang)
+        return Button(title,
                systemImage: isEditingDevicePriority ? "checkmark" : "pencil") {
             toggleDevicePriorityEdit()
         }
@@ -269,13 +276,13 @@ struct MenuBarPopupView: View {
         )
         .contentShape(Rectangle())
         .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isEditingDevicePriority)
-        .help(isEditingDevicePriority ? "Done reordering" : "Reorder devices")
+        .help(title)
     }
 
     // MARK: - Settings Button
 
     private var settingsButton: some View {
-        Button("Settings", systemImage: "gearshape.fill") {
+        Button(L10n.Popup.settings(lang), systemImage: "gearshape.fill") {
             openSettingsWindow()
         }
         .labelStyle(.iconOnly)
@@ -288,6 +295,7 @@ struct MenuBarPopupView: View {
             minHeight: DesignTokens.Dimensions.minTouchTarget
         )
         .contentShape(Rectangle())
+        .help(L10n.Popup.settings(lang))
     }
 
     /// Handles Escape key: closes EQ first, then dismisses the popup.
@@ -350,7 +358,7 @@ struct MenuBarPopupView: View {
                     NSApplication.shared.terminate(nil)
                 } label: {
                     HStack(spacing: 6) {
-                        Text("Quit")
+                        Text(L10n.Popup.quit(lang))
                         Text("⌘Q")
                             .foregroundStyle(DesignTokens.Colors.textTertiary)
                     }
@@ -359,8 +367,8 @@ struct MenuBarPopupView: View {
                 .font(DesignTokens.Typography.caption)
                 .foregroundStyle(DesignTokens.Colors.textSecondary)
                 .glassButtonStyle()
-                .accessibilityLabel("Quit Mikher")
-                .help("Quit Mikher (⌘Q)")
+                .accessibilityLabel(L10n.Popup.quitA11y(lang))
+                .help(L10n.Popup.quitHelp(lang))
             }
         }
     }
@@ -371,7 +379,7 @@ struct MenuBarPopupView: View {
     private var defaultOutputDeviceName: String {
         guard let uid = deviceVolumeMonitor.defaultDeviceUID,
               let device = sortedDevices.first(where: { $0.uid == uid }) else {
-            return "No Output"
+            return L10n.Popup.noOutput(lang)
         }
         return device.name
     }
@@ -380,7 +388,7 @@ struct MenuBarPopupView: View {
     private var defaultInputDeviceName: String {
         guard let uid = deviceVolumeMonitor.defaultInputDeviceUID,
               let device = sortedInputDevices.first(where: { $0.uid == uid }) else {
-            return "No Input"
+            return L10n.Popup.noInput(lang)
         }
         return device.name
     }
@@ -442,7 +450,7 @@ struct MenuBarPopupView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Output Devices")
+            .help(L10n.Popup.outputDevices(lang))
 
             // Input (mic) button
             Button {
@@ -465,7 +473,7 @@ struct MenuBarPopupView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Input Devices")
+            .help(L10n.Popup.inputDevices(lang))
         }
         .padding(3)
         .background(
@@ -499,7 +507,7 @@ struct MenuBarPopupView: View {
                 // Paired Bluetooth devices (output tab only)
                 if !showingInputDevices {
                     if !isBluetoothOn {
-                        Text("Turn on Bluetooth to connect devices")
+                        Text(L10n.Popup.turnOnBluetooth(lang))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .padding(.top, DesignTokens.Spacing.xs)
@@ -509,7 +517,7 @@ struct MenuBarPopupView: View {
                         let connectedNames = Set(editableDeviceOrder.map(\.name))
                         let filteredPaired = pairedDevices.filter { !connectedNames.contains($0.name) }
                         if !filteredPaired.isEmpty {
-                            SectionHeader(title: "Paired")
+                            SectionHeader(title: L10n.Popup.pairedHeader(lang))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.top, DesignTokens.Spacing.xs)
 
@@ -703,13 +711,13 @@ struct MenuBarPopupView: View {
                 Image(systemName: "speaker.slash")
                     .font(.title)
                     .foregroundStyle(DesignTokens.Colors.textTertiary)
-                Text("No apps playing audio")
+                Text(L10n.Popup.noAppsPlaying(lang))
                     .font(.callout)
                     .foregroundStyle(DesignTokens.Colors.textSecondary)
 
                 let ignoredCount = audioEngine.settingsManager.getIgnoredAppInfo().count
                 if ignoredCount > 0 {
-                    Text("\(ignoredCount) ignored · edit to manage")
+                    Text(L10n.Popup.ignoredEditToManage(ignoredCount, in: lang))
                         .font(DesignTokens.Typography.caption)
                         .foregroundStyle(DesignTokens.Colors.textTertiary)
                 }
@@ -722,11 +730,11 @@ struct MenuBarPopupView: View {
     @ViewBuilder
     private func appsSection(scrollProxy: ScrollViewProxy) -> some View {
         HStack {
-            SectionHeader(title: "Apps")
+            SectionHeader(title: L10n.Popup.appsHeader(lang))
             Spacer()
             let ignoredCount = audioEngine.settingsManager.getIgnoredAppInfo().count
             if ignoredCount > 0 && !isEditingDevicePriority {
-                Text("\(ignoredCount) ignored")
+                Text(L10n.Popup.ignoredCount(ignoredCount, in: lang))
                     .font(DesignTokens.Typography.caption)
                     .foregroundStyle(DesignTokens.Colors.textTertiary)
             }
@@ -801,7 +809,7 @@ struct MenuBarPopupView: View {
                 Divider()
                     .padding(.vertical, DesignTokens.Spacing.xs)
 
-                Text("Ignored")
+                Text(L10n.Popup.ignoredHeader(lang))
                     .sectionHeaderStyle()
                     .padding(.bottom, DesignTokens.Spacing.xs)
 
@@ -1146,11 +1154,12 @@ struct MenuBarPopupView: View {
         // Dismiss the main popup so the file picker isn't obscured
         NSApp.keyWindow?.resignKey()
 
+        let currentLanguage = lang
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [UTType.plainText]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.message = "Select an AutoEQ ParametricEQ.txt file"
+        panel.message = L10n.Popup.selectParametricEQPanel(currentLanguage)
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
             let name = url.deletingPathExtension().lastPathComponent
@@ -1159,7 +1168,7 @@ struct MenuBarPopupView: View {
                     audioEngine.setAutoEQProfile(for: deviceUID, profileID: profile.id)
                     autoEQImportError = nil
                 } else {
-                    autoEQImportError = "Could not read profile — check file format"
+                    autoEQImportError = L10n.Popup.importErrorInvalidFile(audioEngine.settingsManager.appSettings.language.resolved)
                     importErrorClearTask?.cancel()
                     importErrorClearTask = Task {
                         try? await Task.sleep(for: .seconds(3))

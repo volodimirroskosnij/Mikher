@@ -1639,9 +1639,14 @@ final class AudioEngine {
     }
 
     private func showReconnectNotification(deviceName: String, affectedApps: [AudioApp]) {
+        let lang = settingsManager.appSettings.language.resolved
         let content = UNMutableNotificationContent()
-        content.title = "Audio Device Reconnected"
-        content.body = "\"\(deviceName)\" is back. \(affectedApps.count) app(s) switched back."
+        content.title = L10n.Notifications.reconnectedTitle(lang)
+        content.body = L10n.Notifications.reconnectedBody(
+            device: deviceName,
+            count: affectedApps.count,
+            in: lang
+        )
         content.sound = nil
 
         let request = UNNotificationRequest(
@@ -1658,9 +1663,15 @@ final class AudioEngine {
     }
 
     private func showDisconnectNotification(deviceName: String, fallbackName: String, affectedApps: [AudioApp]) {
+        let lang = settingsManager.appSettings.language.resolved
         let content = UNMutableNotificationContent()
-        content.title = "Audio Device Disconnected"
-        content.body = "\"\(deviceName)\" disconnected. \(affectedApps.count) app(s) switched to \(fallbackName)"
+        content.title = L10n.Notifications.disconnectedTitle(lang)
+        content.body = L10n.Notifications.disconnectedBody(
+            device: deviceName,
+            fallback: fallbackName,
+            count: affectedApps.count,
+            in: lang
+        )
         content.sound = nil
 
         let request = UNNotificationRequest(
@@ -1764,7 +1775,8 @@ final class AudioEngine {
 
             let affectedApps = apps.filter { followsDefault.contains($0.id) }
             if !affectedApps.isEmpty {
-                let deviceName = deviceMonitor.device(for: newDefaultUID)?.name ?? "Default Output"
+                let lang = settingsManager.appSettings.language.resolved
+                let deviceName = deviceMonitor.device(for: newDefaultUID)?.name ?? L10n.Notifications.defaultOutput(lang)
                 logger.info("Default changed to \(deviceName), \(affectedApps.count) app(s) following")
                 if settingsManager.appSettings.showDeviceDisconnectAlerts {
                     showDefaultChangedNotification(newDeviceName: deviceName, affectedApps: affectedApps)
@@ -1774,9 +1786,14 @@ final class AudioEngine {
     }
 
     private func showDefaultChangedNotification(newDeviceName: String, affectedApps: [AudioApp]) {
+        let lang = settingsManager.appSettings.language.resolved
         let content = UNMutableNotificationContent()
-        content.title = "Default Audio Device Changed"
-        content.body = "\(affectedApps.count) app(s) switched to \"\(newDeviceName)\""
+        content.title = L10n.Notifications.defaultChangedTitle(lang)
+        content.body = L10n.Notifications.defaultChangedBody(
+            device: newDeviceName,
+            count: affectedApps.count,
+            in: lang
+        )
         content.sound = nil
 
         let request = UNNotificationRequest(

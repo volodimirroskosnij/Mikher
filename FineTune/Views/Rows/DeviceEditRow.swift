@@ -24,6 +24,7 @@ struct DeviceEditRow<ExpandedContent: View>: View {
     @State private var isInfoButtonHovered = false
     @State private var showingIconPicker = false
     @State private var isIconHovered = false
+    @Environment(\.appLanguage) private var lang
 
     private var displayIcon: NSImage? {
         DeviceIconResolver.displayIcon(
@@ -75,7 +76,7 @@ struct DeviceEditRow<ExpandedContent: View>: View {
                     .help(device.uid)
 
                 if isDefault {
-                    Text("DEFAULT")
+                    Text(L10n.DeviceEdit.defaultBadge(lang))
                         .font(.system(size: 9, weight: .semibold))
                         .foregroundStyle(DesignTokens.Colors.textSecondary)
                         .padding(.horizontal, 6)
@@ -91,7 +92,7 @@ struct DeviceEditRow<ExpandedContent: View>: View {
             .contentShape(Rectangle())
             .onTapGesture { onToggleExpand() }
             .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(isExpanded ? "Collapse device details" : "Expand device details")
+            .accessibilityLabel(isExpanded ? L10n.DeviceEdit.collapseDetails(lang) : L10n.DeviceEdit.expandDetails(lang))
 
             hideToggleButton
 
@@ -129,8 +130,8 @@ struct DeviceEditRow<ExpandedContent: View>: View {
         .buttonStyle(.plain)
         .onHover { isIconHovered = $0 }
         .animation(DesignTokens.Animation.hover, value: isIconHovered)
-        .help("Change icon")
-        .accessibilityLabel("Change icon")
+        .help(L10n.DeviceEdit.changeIcon(lang))
+        .accessibilityLabel(L10n.DeviceEdit.changeIcon(lang))
         .popover(isPresented: $showingIconPicker, arrowEdge: .bottom) {
             DeviceIconPicker(
                 device: device,
@@ -164,10 +165,10 @@ struct DeviceEditRow<ExpandedContent: View>: View {
         .buttonStyle(.plain)
         .disabled(isDefault)
         .help(isDefault
-            ? "Cannot hide the default device"
-            : (isHidden ? "Show in main view" : "Hide from main view")
+            ? L10n.DeviceEdit.cannotHideDefault(lang)
+            : (isHidden ? L10n.DeviceEdit.showInMainView(lang) : L10n.DeviceEdit.hideFromMainView(lang))
         )
-        .accessibilityLabel(isHidden ? "Show in main view" : "Hide from main view")
+        .accessibilityLabel(isHidden ? L10n.DeviceEdit.showInMainView(lang) : L10n.DeviceEdit.hideFromMainView(lang))
     }
 
     private var infoButton: some View {
@@ -194,8 +195,8 @@ struct DeviceEditRow<ExpandedContent: View>: View {
         }
         .buttonStyle(.plain)
         .onHover { isInfoButtonHovered = $0 }
-        .help(isExpanded ? "Close device inspector" : "Device inspector")
-        .accessibilityLabel(isExpanded ? "Close device inspector" : "Open device inspector")
+        .help(isExpanded ? L10n.DeviceEdit.closeDeviceInspector(lang) : L10n.DeviceEdit.deviceInspector(lang))
+        .accessibilityLabel(isExpanded ? L10n.DeviceEdit.closeDeviceInspector(lang) : L10n.DeviceEdit.openDeviceInspector(lang))
         .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isExpanded)
         .animation(DesignTokens.Animation.hover, value: isInfoButtonHovered)
     }
@@ -216,6 +217,7 @@ private struct EditablePriority: View {
     @FocusState private var isFocused: Bool
     @State private var coordinator = ClickOutsideCoordinator()
     @State private var componentFrame: CGRect = .zero
+    @Environment(\.appLanguage) private var lang
 
     /// Display number is 1-based
     private var displayNumber: Int { index + 1 }
@@ -270,7 +272,7 @@ private struct EditablePriority: View {
         .contentShape(Rectangle())
         .onTapGesture { if !isEditing { startEditing() } }
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("Edit priority position")
+        .accessibilityLabel(L10n.DeviceEdit.editPriorityPosition(lang))
         .onHover { hovering in
             isHovered = hovering
             if hovering {

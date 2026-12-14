@@ -28,6 +28,7 @@ struct DevicePicker: View {
     @State private var isButtonHovered = false
 
     @Environment(\.appearancePreference) private var appearancePreference
+    @Environment(\.appLanguage) private var lang
 
     // Local state mirrors props for popover reactivity
     @State private var currentMode: DeviceSelectionMode = .single
@@ -59,6 +60,13 @@ struct DevicePicker: View {
             case .device(let device): return device.name
             }
         }
+
+        func displayName(in language: ResolvedLanguage) -> String {
+            switch self {
+            case .systemAudio: return L10n.Device.systemAudio(language)
+            case .device(let device): return device.name
+            }
+        }
     }
 
     private var menuItems: [MenuItem] {
@@ -85,18 +93,18 @@ struct DevicePicker: View {
             if count == 1 {
                 return validMultiSelections[0].name
             }
-            return "\(count) devices"
+            return L10n.Device.devicesCount(count, in: lang)
         }
     }
 
     /// Text for single-mode display (also used as fallback for empty multi-mode)
     private var singleModeText: String {
         if isFollowingDefault {
-            return "System Audio"
+            return L10n.Device.systemAudio(lang)
         } else if let device = devices.first(where: { $0.uid == selectedDeviceUID }) {
             return device.name
         }
-        return "Select"
+        return L10n.Device.selectDevice(lang)
     }
 
     @ViewBuilder
@@ -423,6 +431,7 @@ private struct DevicePickerRow: View {
     let onTap: () -> Void
 
     @State private var isHovered = false
+    @Environment(\.appLanguage) private var lang
 
     var body: some View {
         Button(action: onTap) {
@@ -511,13 +520,13 @@ private struct DevicePickerRow: View {
         switch item {
         case .systemAudio:
             VStack(alignment: .leading, spacing: 1) {
-                Text("System Audio")
+                Text(L10n.Device.systemAudio(lang))
                 if isDisabled {
-                    Text("Not available in multi mode")
+                    Text(L10n.Device.notAvailableInMulti(lang))
                         .font(DesignTokens.Typography.caption)
                         .foregroundStyle(DesignTokens.Colors.textQuaternary)
                 } else {
-                    Text("Follows macOS default")
+                    Text(L10n.Device.followsDefault(lang))
                         .font(DesignTokens.Typography.caption)
                         .foregroundStyle(DesignTokens.Colors.textTertiary)
                 }
@@ -537,7 +546,8 @@ extension DevicePicker {
         selectedDeviceUID: String,
         selectedDeviceUIDs: Set<String>,
         isFollowingDefault: Bool,
-        mode: DeviceSelectionMode
+        mode: DeviceSelectionMode,
+        language: ResolvedLanguage = .english
     ) -> String? {
         switch mode {
         case .single:
@@ -546,9 +556,9 @@ extension DevicePicker {
         case .multi:
             let valid = devices.filter { selectedDeviceUIDs.contains($0.uid) }
             switch valid.count {
-            case 0:  return "Multi"
-            case 1:  return "Multi · \(valid[0].name)"
-            default: return "Multi · \(valid.count) devices"
+            case 0:  return L10n.Device.multiMode(language)
+            case 1:  return L10n.Device.multiSubtitleNamed(valid[0].name, in: language)
+            default: return L10n.Device.multiSubtitleCount(valid.count, in: language)
             }
         }
     }

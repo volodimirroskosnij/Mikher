@@ -29,33 +29,40 @@ nonisolated struct DeviceInspectorInfo: Equatable {
 // MARK: - Formatters
 
 nonisolated extension DeviceInspectorInfo {
-    /// "48 kHz" for integer kilohertz, "44.1 kHz" otherwise.
-    static func formatSampleRate(_ rate: Double) -> String {
+    /// "48 kHz" / "48 кГц" for integer kilohertz, "44.1 kHz" / "44.1 кГц" otherwise.
+    static func formatSampleRate(_ rate: Double, in language: ResolvedLanguage = .english) -> String {
         guard rate > 0 else { return "—" }
         let khz = rate / 1000
+        let number: String
         if khz == floor(khz) {
-            return String(format: "%.0f kHz", khz)
+            number = String(format: "%.0f", khz)
+        } else {
+            number = String(format: "%.1f", khz)
         }
-        return String(format: "%.1f kHz", khz)
+        return L10n.Inspector.khz(number, in: language)
     }
 
-    /// "24-bit PCM" for linear PCM streams; nil for non-LPCM or zero bit depth
+    /// "24-bit PCM" / "24-біт PCM" for linear PCM streams; nil for non-LPCM or zero bit depth
     /// (Bluetooth typically reports 0 since the codec path hides the format).
-    static func formatPhysicalFormat(_ asbd: AudioStreamBasicDescription?) -> String? {
+    static func formatPhysicalFormat(
+        _ asbd: AudioStreamBasicDescription?,
+        in language: ResolvedLanguage = .english
+    ) -> String? {
         guard let asbd else { return nil }
         guard asbd.mFormatID == kAudioFormatLinearPCM else { return nil }
         guard asbd.mBitsPerChannel > 0 else { return nil }
-        return "\(asbd.mBitsPerChannel)-bit PCM"
+        return L10n.Inspector.bitPCM(asbd.mBitsPerChannel, in: language)
     }
 
     /// Human-readable hog-mode owner string for the inline row.
     /// Returns nil when the device is not held exclusively by another process.
-    static func formatHogModeOwner(_ owner: pid_t, processName: String?) -> String? {
+    static func formatHogModeOwner(
+        _ owner: pid_t,
+        processName: String?,
+        in language: ResolvedLanguage = .english
+    ) -> String? {
         guard owner > 0, owner != getpid() else { return nil }
-        if let processName, !processName.isEmpty {
-            return "In exclusive use by \(processName) (PID \(owner))"
-        }
-        return "In exclusive use by PID \(owner)"
+        return L10n.Inspector.hogModeOwner(owner, processName: processName, in: language)
     }
 }
 

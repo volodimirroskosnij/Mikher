@@ -21,6 +21,7 @@ struct AutoEQPicker: View {
     @State private var isButtonHovered = false
 
     @Environment(\.appearancePreference) private var appearancePreference
+    @Environment(\.appLanguage) private var lang
 
     // MARK: - Layout Constants
 
@@ -77,7 +78,7 @@ struct AutoEQPicker: View {
         }
         .buttonStyle(.plain)
         .onHover { isButtonHovered = $0 }
-        .help(isExpanded ? "Close AutoEQ" : "AutoEQ correction")
+        .help(isExpanded ? L10n.Device.closeAutoEQ(lang) : L10n.Device.autoEQCorrection(lang))
         .animation(DesignTokens.Animation.hover, value: isButtonHovered)
     }
 

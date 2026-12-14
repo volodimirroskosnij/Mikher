@@ -1,0 +1,5 @@
+/* FineTune/uk.lproj/InfoPlist.strings */
+"CFBundleDisplayName" = "Mikher";
+"NSAudioCaptureUsageDescription" = "Mikher потрібен доступ для керування рівнем гучності окремих програм.";
+"NSMicrophoneUsageDescription" = "Mikher потрібен доступ до мікрофона для захоплення аудіо з програм, які використовують пристрої вводу.";
+"NSBluetoothAlwaysUsageDescription" = "Mikher використовує Bluetooth для підключення спарених аудіопристроїв із рядка меню.";

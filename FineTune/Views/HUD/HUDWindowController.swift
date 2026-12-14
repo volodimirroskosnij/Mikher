@@ -90,6 +90,7 @@ final class HUDWindowController: MediaKeyHUDPresenting {
 
         let style = settingsManager.appSettings.hudStyle
         let appearance = settingsManager.appSettings.appearance
+        let lang = settingsManager.appSettings.language.resolved
         styleAtLastShow = style
         let panel = ensurePanel()
         // Refresh on every show so a preference change between invocations
@@ -118,12 +119,16 @@ final class HUDWindowController: MediaKeyHUDPresenting {
                     }
                 )
                 .preferredColorScheme(scheme)
+                .environment(\.appLanguage, lang)
+                .environment(\.locale, lang.locale)
             )
             size = NSSize(width: 300, height: 72)
         case .classic:
             root = AnyView(
                 ClassicStyleHUD(sliderFraction: displayFraction, mute: mute)
                     .preferredColorScheme(scheme)
+                    .environment(\.appLanguage, lang)
+                    .environment(\.locale, lang.locale)
             )
             size = NSSize(width: 200, height: 200)
         }
@@ -175,9 +180,10 @@ final class HUDWindowController: MediaKeyHUDPresenting {
     }
 
     func showPerAppNotControlledHUD(displayName: String?, bundleID: String?, icon: NSImage?) {
+        let lang = settingsManager.appSettings.language.resolved
         let title = displayName?.nilIfEmpty
             ?? bundleID?.nilIfEmpty
-            ?? "Mikher isn't controlling this app yet"
+            ?? L10n.HUD.notControlledYet(lang)
         presentPerApp(
             icon: icon,
             title: title,
@@ -196,6 +202,7 @@ final class HUDWindowController: MediaKeyHUDPresenting {
         }
 
         let appearance = settingsManager.appSettings.appearance
+        let lang = settingsManager.appSettings.language.resolved
         styleAtLastShow = .tahoe
         let panel = ensurePanel()
         panel.appearance = appearance.nsAppearance
@@ -205,6 +212,8 @@ final class HUDWindowController: MediaKeyHUDPresenting {
         let root = AnyView(
             PerAppHUD(icon: icon, title: title, content: content)
                 .preferredColorScheme(scheme)
+                .environment(\.appLanguage, lang)
+                .environment(\.locale, lang.locale)
         )
         let size = NSSize(width: 300, height: 72)
 
@@ -359,21 +368,25 @@ final class HUDWindowController: MediaKeyHUDPresenting {
     }
 
     private func accessibilityDescription(sliderFraction: Double, mute: Bool, deviceName: String) -> String {
-        let device = deviceName.isEmpty ? "Unknown device" : deviceName
-        if mute { return "\(device), muted" }
+        let lang = settingsManager.appSettings.language.resolved
+        let device = deviceName.isEmpty ? L10n.HUD.unknownDevice(lang) : deviceName
+        if mute { return L10n.HUD.deviceMuted(device, in: lang) }
         let clamped = max(0, min(1, sliderFraction))
-        return "\(device), volume \(Int((clamped * 100).rounded())) percent"
+        return L10n.HUD.deviceVolumePercent(device: device, percent: Int((clamped * 100).rounded()), in: lang)
     }
 
     private func postPerAppAccessibilityAnnouncement(panel: NSPanel, title: String, content: PerAppHUDContent) {
+        let lang = settingsManager.appSettings.language.resolved
         let description: String
         switch content {
         case .volume(let sliderFraction):
-            description = "\(title), volume \(Int((sliderFraction * 100).rounded())) percent"
+            description = L10n.HUD.perAppVolumeA11y(title: title, percent: Int((sliderFraction * 100).rounded()), in: lang)
         case .mute(let isMuted):
-            description = isMuted ? "\(title), muted" : "\(title), unmuted"
+            description = isMuted
+                ? L10n.HUD.perAppMutedA11y(title: title, in: lang)
+                : L10n.HUD.perAppUnmutedA11y(title: title, in: lang)
         case .notControlled:
-            description = "\(title), not controlled by Mikher"
+            description = L10n.HUD.perAppNotControlledA11y(title: title, in: lang)
         }
         NSAccessibility.post(
             element: panel,
@@ -450,6 +463,7 @@ private struct PerAppHUD: View {
     let icon: NSImage?
     let title: String
     let content: PerAppHUDContent
+    @Environment(\.appLanguage) private var lang
 
     private static let frameWidth: CGFloat = 300
     private static let frameHeight: CGFloat = 72
@@ -459,7 +473,7 @@ private struct PerAppHUD: View {
     private static let barHeight: CGFloat = 4
 
     private var subtitleText: String? {
-        if case .notControlled = content { return "Not controlled by Mikher" }
+        if case .notControlled = content { return L10n.HUD.notControlledByMikher(lang) }
         return nil
     }
 
@@ -499,11 +513,13 @@ private struct PerAppHUD: View {
     private var accessibilityDescription: String {
         switch content {
         case .volume:
-            return "\(title), volume \(Int((displayLevel * 100).rounded())) percent"
+            return L10n.HUD.perAppVolumeA11y(title: title, percent: Int((displayLevel * 100).rounded()), in: lang)
         case .mute(let isMuted):
-            return isMuted ? "\(title), muted" : "\(title), unmuted"
+            return isMuted
+                ? L10n.HUD.perAppMutedA11y(title: title, in: lang)
+                : L10n.HUD.perAppUnmutedA11y(title: title, in: lang)
         case .notControlled:
-            return "\(title), not controlled by Mikher"
+            return L10n.HUD.perAppNotControlledA11y(title: title, in: lang)
         }
     }
 
@@ -579,7 +595,7 @@ private struct PerAppHUD: View {
                                      ? DesignTokens.Colors.mutedIndicator
                                      : DesignTokens.Colors.hudTileActive)
                     .frame(width: 18, height: 18, alignment: .center)
-                Text(isMuted ? "Muted" : "Unmuted")
+                Text(isMuted ? L10n.HUD.muted(lang) : L10n.HUD.unmuted(lang))
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(DesignTokens.Colors.textSecondary)
                 Spacer(minLength: 0)

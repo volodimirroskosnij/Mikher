@@ -13,6 +13,10 @@ enum DeviceIconCatalog {
         let name: String
         let entries: [Entry]
         var id: String { name }
+
+        func displayName(in language: ResolvedLanguage) -> String {
+            L10n.DeviceIcons.categoryName(name, in: language)
+        }
     }
 
     static let categories: [Category] = [
@@ -123,12 +127,20 @@ enum DeviceIconCatalog {
     }
 
     /// An empty or whitespace-only query returns the full catalog.
+    /// Matches against symbol names, English keywords, and Ukrainian synonyms.
     static func matching(_ query: String) -> [Entry] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
         guard !q.isEmpty else { return allEntries }
         return allEntries.filter { entry in
             entry.symbol.lowercased().contains(q)
-                || entry.keywords.contains { $0.lowercased().contains(q) }
+                || entry.keywords.contains { keyword in
+                    let lower = keyword.lowercased()
+                    if lower.contains(q) { return true }
+                    if let ukTerms = L10n.DeviceIcons.ukKeywordMap[lower] {
+                        return ukTerms.contains { $0.contains(q) }
+                    }
+                    return false
+                }
         }
     }
 

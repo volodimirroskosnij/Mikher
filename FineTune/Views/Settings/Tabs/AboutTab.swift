@@ -4,6 +4,7 @@ import SwiftUI
 
 @MainActor
 struct AboutTab: View {
+    @Environment(\.appLanguage) private var lang
     private var versionShort: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
     }
@@ -26,7 +27,7 @@ struct AboutTab: View {
                     .font(.system(size: 22, weight: .semibold))
                     .foregroundStyle(DesignTokens.Colors.textPrimary)
 
-                Text("Version \(versionShort) (\(buildNumber))")
+                Text(L10n.Settings.aboutVersion(versionShort, build: buildNumber, in: lang))
                     .font(.system(size: 12, design: .monospaced))
                     .foregroundStyle(.secondary)
             }

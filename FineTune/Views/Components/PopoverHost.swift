@@ -30,20 +30,23 @@ struct PopoverHost<Content: View>: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
+        let appLanguage = context.environment.appLanguage
         if isPresented {
             if context.coordinator.panel == nil {
                 context.coordinator.showPanel(
                     from: nsView,
                     content: content,
                     preferredColorScheme: preferredColorScheme,
-                    nsAppearance: nsAppearance
+                    nsAppearance: nsAppearance,
+                    appLanguage: appLanguage
                 )
             } else {
                 // Update content when state changes while panel is open
                 context.coordinator.updateContent(
                     content,
                     preferredColorScheme: preferredColorScheme,
-                    nsAppearance: nsAppearance
+                    nsAppearance: nsAppearance,
+                    appLanguage: appLanguage
                 )
             }
         } else {
@@ -73,7 +76,8 @@ struct PopoverHost<Content: View>: NSViewRepresentable {
             from parentView: NSView,
             content: () -> V,
             preferredColorScheme: ColorScheme?,
-            nsAppearance: NSAppearance?
+            nsAppearance: NSAppearance?,
+            appLanguage: ResolvedLanguage
         ) {
             guard let parentWindow = parentView.window else { return }
             self.parentWindow = parentWindow
@@ -96,9 +100,16 @@ struct PopoverHost<Content: View>: NSViewRepresentable {
 
             panel.becomesKeyOnlyIfNeeded = false
 
-            // Create hosting view with content, applying the resolved color scheme.
+            // Create hosting view with content, applying the resolved color scheme and language.
             // Use AnyView to allow rootView updates without replacing the hosting view.
-            let hosting: NSHostingView<AnyView> = NSHostingView(rootView: AnyView(content().preferredColorScheme(preferredColorScheme)))
+            let hosting: NSHostingView<AnyView> = NSHostingView(
+                rootView: AnyView(
+                    content()
+                        .preferredColorScheme(preferredColorScheme)
+                        .environment(\.appLanguage, appLanguage)
+                        .environment(\.locale, appLanguage.locale)
+                )
+            )
             hosting.frame.size = hosting.fittingSize
             panel.contentView = hosting
             panel.setContentSize(hosting.fittingSize)
@@ -163,7 +174,8 @@ struct PopoverHost<Content: View>: NSViewRepresentable {
         func updateContent<V: View>(
             _ content: () -> V,
             preferredColorScheme: ColorScheme?,
-            nsAppearance: NSAppearance?
+            nsAppearance: NSAppearance?,
+            appLanguage: ResolvedLanguage
         ) {
             guard let hostingView = hostingView else { return }
             // Re-apply appearance in case the preference changed while the
@@ -171,7 +183,12 @@ struct PopoverHost<Content: View>: NSViewRepresentable {
             panel?.appearance = nsAppearance
             // Update existing hosting view's rootView instead of replacing it
             // This allows SwiftUI to perform efficient diffing without flickering
-            hostingView.rootView = AnyView(content().preferredColorScheme(preferredColorScheme))
+            hostingView.rootView = AnyView(
+                content()
+                    .preferredColorScheme(preferredColorScheme)
+                    .environment(\.appLanguage, appLanguage)
+                    .environment(\.locale, appLanguage.locale)
+            )
             // Resize panel if content size changed
             let newSize = hostingView.fittingSize
             if let panel = panel, panel.frame.size != newSize {

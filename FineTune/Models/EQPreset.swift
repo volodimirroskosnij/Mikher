@@ -39,6 +39,10 @@ enum EQPreset: String, CaseIterable, Identifiable {
         case media = "Media"
 
         var id: String { rawValue }
+
+        func displayName(in language: ResolvedLanguage) -> String {
+            L10n.EQ.categoryTitle(self, in: language)
+        }
     }
 
     var category: Category {
@@ -83,6 +87,10 @@ enum EQPreset: String, CaseIterable, Identifiable {
         case .acoustic: return "Acoustic"
         case .movie: return "Movie"
         }
+    }
+
+    func displayName(in language: ResolvedLanguage) -> String {
+        L10n.EQ.presetName(self, in: language)
     }
 
     // Bands: 31, 62, 125, 250, 500, 1k, 2k, 4k, 8k, 16k

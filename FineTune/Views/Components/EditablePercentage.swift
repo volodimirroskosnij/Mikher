@@ -18,6 +18,7 @@ struct EditablePercentage: View {
     @State private var coordinator = ClickOutsideCoordinator()
     @State private var componentFrame: CGRect = .zero
     @Environment(PopupTextEntryCoordinator.self) private var textEntry: PopupTextEntryCoordinator?
+    @Environment(\.appLanguage) private var lang
 
     /// Popup-owned keyboard entry, so first responder never leaves the nav anchor.
     private var keyboardBuffer: String? {
@@ -92,7 +93,7 @@ struct EditablePercentage: View {
         .contentShape(Rectangle())
         .onTapGesture { if !isEditing { startEditing() } }
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("Edit volume percentage")
+        .accessibilityLabel(L10n.AppControls.editVolumePercentage(lang))
         .onHover { hovering in
             isHovered = hovering
             if hovering {

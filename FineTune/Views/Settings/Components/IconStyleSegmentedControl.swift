@@ -28,6 +28,8 @@ private struct IconOption: View {
     let isSelected: Bool
     let onSelect: () -> Void
 
+    @Environment(\.appLanguage) private var lang
+
     var body: some View {
         Button(action: onSelect) {
             Group {
@@ -54,7 +56,7 @@ private struct IconOption: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(style.rawValue)
+        .accessibilityLabel(style.displayName(in: lang))
     }
 }
 

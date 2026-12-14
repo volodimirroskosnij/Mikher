@@ -19,7 +19,12 @@ struct SettingsRootView: View {
 
     @State private var selection: Section = .general
 
+    private var resolvedLanguage: ResolvedLanguage {
+        settings.appSettings.language.resolved
+    }
+
     var body: some View {
+        let lang = resolvedLanguage
         TabView(selection: $selection) {
             GeneralTab(
                 settings: settings,
@@ -28,7 +33,7 @@ struct SettingsRootView: View {
                     deviceVolumeMonitor.setSystemFollowDefault()
                 }
             )
-            .tabItem { Label("General", systemImage: "gearshape") }
+            .tabItem { Label(L10n.Settings.tabGeneral(lang), systemImage: "gearshape") }
             .tag(Section.general)
 
             AudioTab(
@@ -36,7 +41,7 @@ struct SettingsRootView: View {
                 audioEngine: audioEngine,
                 deviceVolumeMonitor: deviceVolumeMonitor
             )
-            .tabItem { Label("Audio", systemImage: "speaker.wave.2") }
+            .tabItem { Label(L10n.Settings.tabAudio(lang), systemImage: "speaker.wave.2") }
             .tag(Section.audio)
 
             ShortcutsTab(
@@ -46,20 +51,22 @@ struct SettingsRootView: View {
                 mediaKeyMonitor: mediaKeyMonitor,
                 shortcutsRegistry: shortcutsRegistry
             )
-            .tabItem { Label("Shortcuts", systemImage: "command") }
+            .tabItem { Label(L10n.Settings.tabShortcuts(lang), systemImage: "command") }
             .tag(Section.shortcuts)
 
             UpdatesTab(updateManager: updateManager)
-                .tabItem { Label("Updates", systemImage: "arrow.triangle.2.circlepath") }
+                .tabItem { Label(L10n.Settings.tabUpdates(lang), systemImage: "arrow.triangle.2.circlepath") }
                 .tag(Section.updates)
 
             AboutTab()
-                .tabItem { Label("About", systemImage: "info.circle") }
+                .tabItem { Label(L10n.Settings.tabAbout(lang), systemImage: "info.circle") }
                 .tag(Section.about)
         }
         .frame(width: 720, height: 560)
+        .environment(\.appLanguage, lang)
+        .environment(\.locale, lang.locale)
         .preferredColorScheme(settings.appSettings.appearance.swiftUIColorScheme)
         .background(WindowAppearanceBridge(appearance: settings.appSettings.appearance.nsAppearance))
-        .background(WindowTitleBridge(title: "Mikher Settings"))
+        .background(WindowTitleBridge(title: L10n.Settings.windowTitle(lang)))
     }
 }

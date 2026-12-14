@@ -1,0 +1,5 @@
+/* FineTune/en.lproj/InfoPlist.strings */
+"CFBundleDisplayName" = "Mikher";
+"NSAudioCaptureUsageDescription" = "Mikher needs access to control volume levels for individual applications.";
+"NSMicrophoneUsageDescription" = "Mikher needs microphone access to capture audio from apps using input-capable devices.";
+"NSBluetoothAlwaysUsageDescription" = "Mikher uses Bluetooth to connect paired audio devices from the menu bar.";

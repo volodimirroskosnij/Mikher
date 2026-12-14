@@ -7,6 +7,7 @@ struct MuteButton: View {
     let isMuted: Bool
     let levelFraction: Double
     let action: () -> Void
+    @Environment(\.appLanguage) private var lang
 
     init(isMuted: Bool, levelFraction: Double = 1.0, action: @escaping () -> Void) {
         self.isMuted = isMuted
@@ -20,8 +21,8 @@ struct MuteButton: View {
             mutedIcon: "speaker.slash.fill",
             unmutedIcon: VolumeBucket.bucket(for: Float(levelFraction)).symbolName,
             layoutReferenceIcon: "speaker.wave.3.fill",
-            mutedHelp: "Unmute",
-            unmutedHelp: "Mute",
+            mutedHelp: L10n.AppControls.unmute(lang),
+            unmutedHelp: L10n.AppControls.mute(lang),
             action: action
         )
     }
@@ -32,6 +33,7 @@ struct MuteButton: View {
 struct InputMuteButton: View {
     let isMuted: Bool
     let action: () -> Void
+    @Environment(\.appLanguage) private var lang
 
     var body: some View {
         BaseMuteButton(
@@ -39,8 +41,8 @@ struct InputMuteButton: View {
             mutedIcon: "mic.slash.fill",
             unmutedIcon: "mic.fill",
             layoutReferenceIcon: nil,
-            mutedHelp: "Unmute microphone",
-            unmutedHelp: "Mute microphone",
+            mutedHelp: L10n.AppControls.unmuteMic(lang),
+            unmutedHelp: L10n.AppControls.muteMic(lang),
             action: action
         )
     }

@@ -28,11 +28,10 @@ private struct HUDStyleOption: View {
     let isSelected: Bool
     let onSelect: () -> Void
 
+    @Environment(\.appLanguage) private var lang
+
     private var label: String {
-        switch style {
-        case .tahoe: return "Tahoe"
-        case .classic: return "Classic"
-        }
+        L10n.Settings.hudStyleOption(style, in: lang)
     }
 
     var body: some View {

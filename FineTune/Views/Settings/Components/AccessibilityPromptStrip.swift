@@ -14,6 +14,7 @@ struct AccessibilityPromptStrip: View {
     @Bindable var accessibility: AccessibilityPermissionService
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appLanguage) private var lang
     @State private var showingGrantedFlourish = false
     @State private var flourishTask: Task<Void, Never>?
 
@@ -41,7 +42,7 @@ struct AccessibilityPromptStrip: View {
             } else {
                 Button(action: { accessibility.requestAccess() }) {
                     HStack(spacing: 3) {
-                        Text("Grant")
+                        Text(L10n.Settings.grantButton(lang))
                         Image(systemName: "arrow.up.right.square")
                             .font(.system(size: 9, weight: .medium))
                     }
@@ -49,7 +50,7 @@ struct AccessibilityPromptStrip: View {
                     .foregroundStyle(DesignTokens.Colors.accentPrimary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Registers Mikher in the Accessibility list and opens System Settings.")
+                .accessibilityHint(L10n.Settings.grantAccessibilityHint(lang))
             }
         }
         .padding(.horizontal, DesignTokens.Spacing.md)
@@ -70,7 +71,7 @@ struct AccessibilityPromptStrip: View {
             Circle()
                 .fill(DesignTokens.Colors.vuGreen)
                 .frame(width: 5, height: 5)
-            Text("Granted")
+            Text(L10n.Settings.grantedPill(lang))
                 .font(.system(size: 9, weight: .semibold))
                 .foregroundStyle(DesignTokens.Colors.textSecondary)
         }
@@ -85,8 +86,8 @@ struct AccessibilityPromptStrip: View {
 
     private var message: String {
         showingGrantedFlourish
-            ? "Access granted — volume keys now control Mikher."
-            : "Mikher needs Accessibility to intercept F10 / F11 / F12."
+            ? L10n.Settings.accessibilityGrantedMsg(lang)
+            : L10n.Settings.accessibilityNeededMsg(lang)
     }
 
     private func triggerGrantedFlourish() {

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PermissionBannerView: View {
     let permission: AudioRecordingPermission
+    @Environment(\.appLanguage) private var lang
 
     var body: some View {
         HStack {
@@ -12,12 +13,12 @@ struct PermissionBannerView: View {
                     .font(.title)
                     .foregroundStyle(DesignTokens.Colors.textTertiary)
 
-                Text("Audio capture access required")
+                Text(L10n.Permission.audioCaptureRequired(lang))
                     .font(.callout)
                     .foregroundStyle(DesignTokens.Colors.textSecondary)
 
                 if permission.status == .denied {
-                    Text("Enable in System Settings \u{2192} Privacy & Security \u{2192} Screen & System Audio Recording")
+                    Text(L10n.Permission.enableInSystemSettings(lang))
                         .font(DesignTokens.Typography.caption)
                         .foregroundStyle(DesignTokens.Colors.textTertiary)
                         .multilineTextAlignment(.center)
@@ -33,13 +34,13 @@ struct PermissionBannerView: View {
     @ViewBuilder
     private var actionButton: some View {
         if permission.status == .denied {
-            Button("Open System Settings") {
+            Button(L10n.Permission.openSystemSettings(lang)) {
                 openSystemAudioSettings()
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
         } else {
-            Button("Grant Access") {
+            Button(L10n.Permission.grantAccess(lang)) {
                 permission.request()
             }
             .buttonStyle(.bordered)

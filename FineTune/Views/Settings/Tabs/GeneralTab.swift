@@ -7,6 +7,7 @@ struct GeneralTab: View {
     let onResetAll: () -> Void
 
     @State private var showResetConfirmation = false
+    @Environment(\.appLanguage) private var lang
 
     var body: some View {
         ScrollView {
@@ -21,24 +22,24 @@ struct GeneralTab: View {
         }
         .scrollIndicators(.never)
         .confirmationDialog(
-            "Reset all settings?",
+            L10n.Settings.resetConfirmTitle(lang),
             isPresented: $showResetConfirmation,
             titleVisibility: .visible
         ) {
-            Button("Reset", role: .destructive) { onResetAll() }
-            Button("Cancel", role: .cancel) {}
+            Button(L10n.Settings.resetButton(lang), role: .destructive) { onResetAll() }
+            Button(L10n.Settings.cancelButton(lang), role: .cancel) {}
         } message: {
-            Text("This cannot be undone.")
+            Text(L10n.Settings.resetConfirmMessage(lang))
         }
     }
 
     // MARK: - General
 
     private var generalSection: some View {
-        SettingsSection("General") {
+        SettingsSection(L10n.Settings.sectionGeneral(lang)) {
             SettingsRow(
-                "Launch at Login",
-                description: "Start Mikher when you log in"
+                L10n.Settings.launchAtLogin(lang),
+                description: L10n.Settings.launchAtLoginDesc(lang)
             ) {
                 Toggle("", isOn: $settings.appSettings.launchAtLogin)
                     .toggleStyle(.switch)
@@ -47,15 +48,29 @@ struct GeneralTab: View {
             }
             SettingsRowDivider()
             SettingsRow(
-                "Theme",
-                description: "Match macOS, or lock to Light or Dark"
+                L10n.Language.title(lang),
+                description: L10n.Language.description(lang)
+            ) {
+                Picker("", selection: $settings.appSettings.language) {
+                    ForEach(AppLanguage.allCases) { option in
+                        Text(option.displayName(in: lang)).tag(option)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            }
+            SettingsRowDivider()
+            SettingsRow(
+                L10n.Settings.theme(lang),
+                description: L10n.Settings.themeDesc(lang)
             ) {
                 ThemeTilePicker(selection: $settings.appSettings.appearance)
             }
             SettingsRowDivider()
             SettingsRow(
-                "Device Disconnect Alerts",
-                description: "Show notification when an audio device disconnects"
+                L10n.Settings.deviceDisconnectAlerts(lang),
+                description: L10n.Settings.deviceDisconnectAlertsDesc(lang)
             ) {
                 Toggle("", isOn: $settings.appSettings.showDeviceDisconnectAlerts)
                     .toggleStyle(.switch)
@@ -68,17 +83,17 @@ struct GeneralTab: View {
     // MARK: - Menu Bar
 
     private var menuBarSection: some View {
-        SettingsSection("Menu Bar") {
+        SettingsSection(L10n.Settings.sectionMenuBar(lang)) {
             SettingsRow(
-                "Icon Style",
-                description: "How Mikher appears in your menu bar"
+                L10n.Settings.iconStyle(lang),
+                description: L10n.Settings.iconStyleDesc(lang)
             ) {
                 IconStyleSegmentedControl(selection: $settings.appSettings.menuBarIconStyle)
             }
             SettingsRowDivider()
             SettingsRow(
-                "Popup Size",
-                description: "Smaller fits more on screen; larger leaves more breathing room."
+                L10n.Settings.popupSize(lang),
+                description: L10n.Settings.popupSizeDesc(lang)
             ) {
                 PopupSizeTilePicker(selection: $settings.appSettings.popupSize)
             }
@@ -88,15 +103,15 @@ struct GeneralTab: View {
     // MARK: - Data
 
     private var dataSection: some View {
-        SettingsSection("Data") {
+        SettingsSection(L10n.Settings.sectionData(lang)) {
             SettingsRow(
-                "Reset All Settings",
-                description: "Clear all volumes, EQ, and device routings"
+                L10n.Settings.resetAllSettings(lang),
+                description: L10n.Settings.resetAllSettingsDesc(lang)
             ) {
                 Button(role: .destructive) {
                     showResetConfirmation = true
                 } label: {
-                    Text("Reset")
+                    Text(L10n.Settings.resetButton(lang))
                 }
                 .buttonStyle(.bordered)
                 .tint(.red)

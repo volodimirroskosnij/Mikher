@@ -19,6 +19,7 @@ struct EQPanelView: View {
     @State private var renamePresetName = ""
     @State private var renamingPresetID: UUID?
     @FocusState private var isRenameFieldFocused: Bool
+    @Environment(\.appLanguage) private var lang
 
     private let frequencyLabels = ["32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"]
 
@@ -61,7 +62,7 @@ struct EQPanelView: View {
                         .onChange(of: settings.isEnabled) { _, _ in
                             onSettingsChanged(settings)
                         }
-                    Text("EQ")
+                    Text(L10n.EQ.eq(lang))
                         .font(DesignTokens.Typography.pickerText)
                         .foregroundStyle(.primary)
                 }
@@ -86,7 +87,7 @@ struct EQPanelView: View {
 
                 // Preset picker on right (always visible)
                 HStack(spacing: DesignTokens.Spacing.sm) {
-                    Text("Preset")
+                    Text(L10n.EQ.preset(lang))
                         .font(DesignTokens.Typography.pickerText)
                         .foregroundStyle(DesignTokens.Colors.textSecondary)
 
@@ -151,15 +152,15 @@ struct EQPanelView: View {
                 .foregroundStyle(DesignTokens.Colors.interactiveDefault)
         }
         .buttonStyle(.plain)
-        .help("Save current EQ as preset")
-        .accessibilityLabel("Save current EQ curve as a new preset")
+        .help(L10n.EQ.saveAsPresetHelp(lang))
+        .accessibilityLabel(L10n.EQ.saveAsPresetA11y(lang))
     }
 
     // MARK: - Save Preset Field
 
     private var savePresetField: some View {
         HStack(spacing: DesignTokens.Spacing.xs) {
-            TextField("Preset name", text: $savePresetName)
+            TextField(L10n.EQ.presetNamePlaceholder(lang), text: $savePresetName)
                 .textFieldStyle(.plain)
                 .font(.system(size: 11, weight: .medium))
                 .focused($isSaveFieldFocused)
@@ -179,8 +180,8 @@ struct EQPanelView: View {
             }
             .buttonStyle(.plain)
             .disabled(savePresetName.trimmingCharacters(in: .whitespaces).isEmpty)
-            .help("Save preset")
-            .accessibilityLabel("Confirm save preset")
+            .help(L10n.EQ.savePreset(lang))
+            .accessibilityLabel(L10n.EQ.confirmSavePreset(lang))
 
             Button {
                 cancelSave()
@@ -190,8 +191,8 @@ struct EQPanelView: View {
                     .foregroundStyle(DesignTokens.Colors.textTertiary)
             }
             .buttonStyle(.plain)
-            .help("Cancel")
-            .accessibilityLabel("Cancel saving preset")
+            .help(L10n.EQ.cancel(lang))
+            .accessibilityLabel(L10n.EQ.cancelSavingPreset(lang))
         }
         .padding(.horizontal, DesignTokens.Spacing.sm)
         .padding(.vertical, 4)
@@ -242,15 +243,15 @@ struct EQPanelView: View {
                 .foregroundStyle(DesignTokens.Colors.interactiveDefault)
         }
         .buttonStyle(.plain)
-        .help("Rename preset")
-        .accessibilityLabel("Rename current preset")
+        .help(L10n.EQ.renamePreset(lang))
+        .accessibilityLabel(L10n.EQ.renameCurrentPresetA11y(lang))
     }
 
     // MARK: - Rename Preset Field
 
     private var renamePresetField: some View {
         HStack(spacing: DesignTokens.Spacing.xs) {
-            TextField("Preset name", text: $renamePresetName)
+            TextField(L10n.EQ.presetNamePlaceholder(lang), text: $renamePresetName)
                 .textFieldStyle(.plain)
                 .font(.system(size: 11, weight: .medium))
                 .focused($isRenameFieldFocused)
@@ -270,8 +271,8 @@ struct EQPanelView: View {
             }
             .buttonStyle(.plain)
             .disabled(renamePresetName.trimmingCharacters(in: .whitespaces).isEmpty)
-            .help("Confirm rename")
-            .accessibilityLabel("Confirm rename preset")
+            .help(L10n.EQ.confirmRename(lang))
+            .accessibilityLabel(L10n.EQ.confirmRenameA11y(lang))
 
             Button {
                 cancelRename()
@@ -281,8 +282,8 @@ struct EQPanelView: View {
                     .foregroundStyle(DesignTokens.Colors.textTertiary)
             }
             .buttonStyle(.plain)
-            .help("Cancel")
-            .accessibilityLabel("Cancel renaming preset")
+            .help(L10n.EQ.cancel(lang))
+            .accessibilityLabel(L10n.EQ.cancelRenameA11y(lang))
         }
         .padding(.horizontal, DesignTokens.Spacing.sm)
         .padding(.vertical, 4)

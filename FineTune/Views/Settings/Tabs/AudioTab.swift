@@ -9,6 +9,7 @@ struct AudioTab: View {
 
     /// Memoized sorted output devices for the system-sounds picker.
     @State private var sortedOutputDevices: [AudioDevice] = []
+    @Environment(\.appLanguage) private var lang
 
     private var unifiedLoudnessToggleBinding: Binding<Bool> {
         Binding(
@@ -51,10 +52,10 @@ struct AudioTab: View {
     // MARK: - Volume
 
     private var volumeSection: some View {
-        SettingsSection("Volume") {
+        SettingsSection(L10n.Settings.sectionVolume(lang)) {
             SettingsRow(
-                "Default Volume",
-                description: "Initial volume for new apps"
+                L10n.Settings.defaultVolume(lang),
+                description: L10n.Settings.defaultVolumeDesc(lang)
             ) {
                 VolumeSlider(
                     $settings.appSettings.defaultNewAppVolume,
@@ -64,8 +65,8 @@ struct AudioTab: View {
             }
             SettingsRowDivider()
             SettingsRow(
-                "Loudness Compensation",
-                description: "Boost low frequencies at low volume"
+                L10n.Settings.loudnessCompensation(lang),
+                description: L10n.Settings.loudnessCompensationDesc(lang)
             ) {
                 Toggle("", isOn: unifiedLoudnessToggleBinding)
                     .toggleStyle(.switch)
@@ -78,10 +79,10 @@ struct AudioTab: View {
     // MARK: - Devices
 
     private var devicesSection: some View {
-        SettingsSection("Devices") {
+        SettingsSection(L10n.Settings.sectionDevices(lang)) {
             SettingsRow(
-                "Lock Input Device",
-                description: "Prevent auto-switching when devices connect"
+                L10n.Settings.lockInputDevice(lang),
+                description: L10n.Settings.lockInputDeviceDesc(lang)
             ) {
                 Toggle("", isOn: $settings.appSettings.lockInputDevice)
                     .toggleStyle(.switch)
@@ -90,8 +91,8 @@ struct AudioTab: View {
             }
             SettingsRowDivider()
             SettingsRow(
-                "System Sounds",
-                description: "Where alerts and effects play"
+                L10n.Settings.systemSounds(lang),
+                description: L10n.Settings.systemSoundsDesc(lang)
             ) {
                 SystemSoundsDevicePicker(
                     devices: sortedOutputDevices,
@@ -111,8 +112,8 @@ struct AudioTab: View {
             }
             SettingsRowDivider()
             SettingsRow(
-                "Alert Volume",
-                description: "Volume for alerts and notifications"
+                L10n.Settings.alertVolume(lang),
+                description: L10n.Settings.alertVolumeDesc(lang)
             ) {
                 VolumeSlider(
                     Binding(

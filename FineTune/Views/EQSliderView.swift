@@ -9,6 +9,7 @@ struct EQSliderView: View {
     // Local state for smooth visual updates
     @State private var localGain: Float = 0
     @State private var isDragging: Bool = false
+    @Environment(\.appLanguage) private var lang
 
     // Use design tokens for slider style variant support
     private var trackWidth: CGFloat { DesignTokens.Dimensions.sliderTrackHeight }
@@ -20,7 +21,8 @@ struct EQSliderView: View {
 
     private func formatGain(_ gain: Float) -> String {
         let rounded = Int(gain.rounded())
-        return rounded >= 0 ? "+\(rounded)dB" : "\(rounded)dB"
+        let unit = L10n.EQ.dBUnit(lang)
+        return rounded >= 0 ? "+\(rounded)\(unit)" : "\(rounded)\(unit)"
     }
 
     var body: some View {
@@ -116,7 +118,7 @@ struct EQSliderView: View {
                 Text(frequency)
                     .font(DesignTokens.Typography.eqLabel)
                     .foregroundStyle(DesignTokens.Colors.textSecondary)
-                Text("Hz")
+                Text(L10n.EQ.hz(lang))
                     .font(DesignTokens.Typography.caption)
                     .foregroundStyle(DesignTokens.Colors.textTertiary)
             }

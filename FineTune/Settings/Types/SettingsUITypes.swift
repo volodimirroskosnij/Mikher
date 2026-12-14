@@ -2,6 +2,58 @@
 import Foundation
 import AppKit
 
+// MARK: - App Language
+
+/// Concrete language resolved at runtime for all UI surfaces.
+nonisolated enum ResolvedLanguage: String, Sendable, Equatable {
+    case english = "en"
+    case ukrainian = "uk"
+
+    var locale: Locale {
+        Locale(identifier: rawValue)
+    }
+}
+
+/// User preference for app display language. `.system` matches macOS preferred
+/// languages (`uk` when Ukrainian leads, otherwise `en`). Explicit `.english`
+/// or `.ukrainian` overrides immediately in-app without restarting.
+nonisolated enum AppLanguage: String, Codable, CaseIterable, Identifiable, CustomStringConvertible, Sendable {
+    case system
+    case english = "en"
+    case ukrainian = "uk"
+
+    var id: String { rawValue }
+
+    var resolved: ResolvedLanguage {
+        switch self {
+        case .system: Self.resolveSystemLanguage()
+        case .english: .english
+        case .ukrainian: .ukrainian
+        }
+    }
+
+    static func resolveSystemLanguage(preferredLanguages: [String] = Locale.preferredLanguages) -> ResolvedLanguage {
+        for identifier in preferredLanguages {
+            let normalized = identifier.lowercased()
+            if normalized.hasPrefix("uk") { return .ukrainian }
+            if normalized.hasPrefix("en") { return .english }
+        }
+        return .english
+    }
+
+    func displayName(in language: ResolvedLanguage) -> String {
+        switch self {
+        case .system: return L10n.Language.system(language)
+        case .english: return "English"
+        case .ukrainian: return "Українська"
+        }
+    }
+
+    var description: String {
+        displayName(in: resolved)
+    }
+}
+
 // MARK: - App-Wide Settings Enums
 
 enum MenuBarIconStyle: String, Codable, CaseIterable, Identifiable {
@@ -12,6 +64,10 @@ enum MenuBarIconStyle: String, Codable, CaseIterable, Identifiable {
     case equalizer = "Equalizer"
 
     var id: String { rawValue }
+
+    func displayName(in language: ResolvedLanguage) -> String {
+        L10n.Settings.iconStyle(self, in: language)
+    }
 
     /// The icon name - either asset catalog name or SF Symbol
     var iconName: String {
@@ -60,6 +116,10 @@ enum AppearancePreference: String, Codable, CaseIterable, Identifiable, CustomSt
         case .dark: return "Dark"
         }
     }
+
+    func displayName(in language: ResolvedLanguage) -> String {
+        L10n.Settings.appearance(self, in: language)
+    }
 }
 
 extension AppearancePreference {
@@ -91,6 +151,10 @@ enum MenuBarPopupSize: String, Codable, CaseIterable, Identifiable, CustomString
         case .comfortable: return "Comfortable"
         case .spacious: return "Spacious"
         }
+    }
+
+    func displayName(in language: ResolvedLanguage) -> String {
+        L10n.Settings.popupSize(self, in: language)
     }
 }
 
@@ -154,5 +218,9 @@ enum VolumeHotkeyStep: String, Codable, CaseIterable, Identifiable, CustomString
         case .fine:      return "Fine (3.13%)"
         case .extraFine: return "Extra-Fine (1.56%)"
         }
+    }
+
+    func displayName(in language: ResolvedLanguage) -> String {
+        L10n.Settings.volumeStepOption(self, in: language)
     }
 }

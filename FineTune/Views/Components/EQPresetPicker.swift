@@ -21,6 +21,13 @@ enum EQPickerSection: Identifiable, Hashable {
         case .builtIn(let cat): return cat.rawValue
         }
     }
+
+    func displayTitle(in language: ResolvedLanguage) -> String {
+        switch self {
+        case .myPresets: return L10n.EQ.myPresets(language)
+        case .builtIn(let cat): return cat.displayName(in: language)
+        }
+    }
 }
 
 /// A single item in the picker — wraps either a built-in or user preset.
@@ -46,6 +53,13 @@ struct EQPickerItem: Identifiable, Hashable {
 
     var isUserPreset: Bool { userPresetID != nil }
 
+    func displayName(in language: ResolvedLanguage) -> String {
+        if let builtInPreset {
+            return builtInPreset.displayName(in: language)
+        }
+        return name
+    }
+
     static func == (lhs: EQPickerItem, rhs: EQPickerItem) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
@@ -59,6 +73,8 @@ struct EQPresetPicker: View {
     let onUserPresetSelected: (UserEQPreset) -> Void
     let onDeleteUserPreset: (UUID) -> Void
     let onRenameUserPreset: (UUID, String) -> Void
+
+    @Environment(\.appLanguage) private var lang
 
     private var sections: [EQPickerSection] {
         var result: [EQPickerSection] = []
@@ -91,14 +107,14 @@ struct EQPresetPicker: View {
         GroupedDropdownMenu(
             sections: sections,
             itemsForSection: { items(for: $0) },
-            sectionTitle: { $0.title },
+            sectionTitle: { $0.displayTitle(in: lang) },
             selectedItem: selectedItem,
             maxHeight: 320,
             width: 100,
             popoverWidth: 170,
             onSelect: handleSelect
         ) { selected in
-            Text(selected?.name ?? "Custom")
+            Text(selected?.displayName(in: lang) ?? L10n.EQ.custom(lang))
         } itemContent: { item, isSelected in
             if item.isUserPreset {
                 UserPresetItemView(
@@ -118,10 +134,11 @@ struct EQPresetPicker: View {
 private struct BuiltInPresetItemView: View {
     let item: EQPickerItem
     let isSelected: Bool
+    @Environment(\.appLanguage) private var lang
 
     var body: some View {
         HStack(spacing: DesignTokens.Spacing.xs) {
-            Text(item.name)
+            Text(item.displayName(in: lang))
                 .lineLimit(1)
             Spacer(minLength: DesignTokens.Spacing.xs)
             if isSelected {
@@ -141,6 +158,7 @@ private struct UserPresetItemView: View {
     let onDelete: (UUID) -> Void
 
     @State private var isHovered = false
+    @Environment(\.appLanguage) private var lang
 
     var body: some View {
         HStack(spacing: DesignTokens.Spacing.xs) {
@@ -162,8 +180,8 @@ private struct UserPresetItemView: View {
                         .foregroundStyle(isHovered ? DesignTokens.Colors.interactiveHover : .clear)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Delete preset \(item.name)")
-                .help("Delete preset")
+                .accessibilityLabel(L10n.EQ.deletePresetA11y(item.displayName(in: lang), in: lang))
+                .help(L10n.EQ.deletePreset(lang))
             }
         }
         .whenHovered { isHovered = $0 }
