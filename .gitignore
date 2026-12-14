@@ -1,0 +1,36 @@
+# macOS
+**/.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+DerivedData/
+build/
+*.xcarchive/
+*.ipa
+*.dSYM/
+*.dSYM
+
+# Swift Package Manager (keep FineTune.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved)
+.build/
+.swiftpm/
+**/.swiftpm/xcode/package.xcworkspace/xcuserdata/
+
+# Distribution artifacts & secrets
+*.app/
+*.dmg
+*.zip
+*.pkg
+*.p12
+*.cer
+*.mobileprovision
+.env
+.env.*
